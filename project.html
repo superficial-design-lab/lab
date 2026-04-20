@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superficial Design Lab</title>
+  <meta name="description" content="We design &amp; develop websites for ambitious tech companies." />
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="Superficial Design Lab" />
+  <meta property="og:description" content="We design &amp; develop websites for ambitious tech companies." />
+  <meta property="og:image"       content="images/og-image.jpg" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content="Superficial Design Lab" />
+  <meta name="twitter:description" content="We design &amp; develop websites for ambitious tech companies." />
+  <meta name="twitter:image"       content="images/og-image.jpg" />
+  <link rel="icon" type="image/gif" href="favicon.gif" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=58" />
+  <link rel="stylesheet" href="project.css?v=36" />
+  <style>.logo { opacity: 1 !important; pointer-events: auto !important; }</style>
+</head>
+<body>
+
+  <!-- ══ TRANSITION OVERLAY (entrada) ═════════════════════ -->
+  <div class="page-overlay" id="page-overlay"></div>
+
+  <!-- ══ EXIT OVERLAY (salida hacia index) ════════════════ -->
+  <div id="proj-exit-overlay" style="
+    position:fixed;inset:0;z-index:9999;
+    background:#ffffff;
+    pointer-events:none;
+    transform-origin:bottom center;
+    transform:scaleY(0);
+    transition:transform 0.55s cubic-bezier(0.76,0,0.24,1);
+  " aria-hidden="true"></div>
+
+  <!-- ══ HEADER ══════════════════════════════════════════════ -->
+  <header class="header" role="banner">
+    <div class="header__inner">
+
+      <a href="index.html" class="logo" aria-label="Superficial — Home">
+        <svg width="273" height="40" viewBox="0 0 273 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g clip-path="url(#clip0_112_126)"><path d="M114.92 9.10938C121.159 9.1096 125.984 14.5174 125.984 21.2559C125.984 27.9944 121.159 33.4021 114.92 33.4023C111.135 33.4023 108.097 31.7797 106.101 28.3271H105.935V39.3086H100.693V9.7334H105.81V14.3926H105.977C107.391 11.1896 110.968 9.10938 114.92 9.10938ZM63.9756 9.10938C68.5095 9.10938 72.2528 12.2293 72.2529 16.3057L67.0537 16.2646C67.0537 14.7256 65.5979 13.8516 63.9756 13.8516C62.3118 13.8516 60.8977 14.6835 60.8975 16.0977C60.8975 17.803 62.8939 18.2191 64.9736 18.7598C68.0518 19.5501 72.2949 20.5905 72.2949 25.998C72.2949 30.0744 68.4682 33.3602 63.8096 33.3604C58.9012 33.3604 55.2403 30.0329 55.2402 25.998H60.4395C60.4811 27.4955 61.9792 28.5771 63.8926 28.5771C65.9307 28.5771 67.2197 27.5785 67.2197 26.0811C67.2197 24.1677 65.1814 23.7517 63.1016 23.2109C58.7758 22.1294 55.6983 20.3407 55.6983 16.1396C55.6983 12.188 59.2752 9.10938 63.9756 9.10938ZM81.1406 24.085C81.1408 26.9547 83.0542 28.494 85.8408 28.4941C88.7524 28.4941 90.4578 26.7885 90.458 24.085V9.7334H95.6992V23.793C95.6992 29.4501 91.5396 33.3604 85.8408 33.3604C80.1423 33.3602 75.9824 29.45 75.9824 23.793V9.7334H81.1406V24.085ZM141.12 9.10938C148.15 9.10947 153.641 14.3929 153.641 21.2979C153.641 21.6722 153.599 22.3373 153.475 22.9609H134.173C134.755 26.1223 137.709 28.4941 141.203 28.4941C143.948 28.4941 146.236 27.2042 147.317 24.875H153.059C151.436 29.8249 146.86 33.3603 141.12 33.3604C134.09 33.3604 128.6 27.8695 128.6 21.1309C128.6 14.3923 134.09 9.10938 141.12 9.10938ZM210.902 8.94336C214.396 8.94337 217.599 10.4411 219.804 12.7705L216.435 16.2227C215.145 14.7668 213.232 13.8516 210.902 13.8516C206.992 13.8516 203.872 17.0129 203.872 21.1309C203.872 25.2905 206.992 28.4521 210.902 28.4521C213.107 28.4521 214.854 27.6616 216.144 26.3721L219.513 29.7832C217.308 32.0294 214.272 33.3603 210.902 33.3604C204.122 33.3604 198.631 27.9111 198.631 21.1309C198.631 14.3923 204.122 8.94336 210.902 8.94336ZM243.054 9.06836C247.13 9.06849 250.291 11.2731 251.747 14.3096H251.913V9.7334H256.988V32.7363H251.913V28.2441H251.747C249.751 31.8629 246.756 33.3603 243.054 33.3604C236.523 33.3604 231.697 27.9525 231.697 21.2139C231.697 14.4754 236.523 9.06836 243.054 9.06836ZM17.8643 20.7988C18.6532 20.7991 19.2927 21.4191 19.293 22.1846V31.8906C19.293 32.6563 18.6533 33.2771 17.8643 33.2773H7.86037C7.0711 33.2773 6.43068 32.6564 6.43068 31.8906V22.1846C6.43093 21.419 7.07125 20.7988 7.86037 20.7988H17.8643ZM171.294 14.6006H162.684V32.7363H157.442V9.7334H171.294V14.6006ZM185.695 8.11133H179.623V14.6836H185.196V19.5918H179.623V32.7363H174.382V3.24414H185.695V8.11133ZM267.77 32.7363H262.612V3.24414H267.77V32.7363ZM194.847 32.6953H189.605V9.7334H194.847V32.6953ZM227.922 32.6953H222.681V9.7334H227.922V32.6953ZM113.547 14.0186C109.72 14.0186 106.559 16.8466 106.559 21.2559C106.559 25.6651 109.72 28.4941 113.547 28.4941C117.415 28.4941 120.618 25.6651 120.618 21.2559C120.618 16.8467 117.415 14.0186 113.547 14.0186ZM244.135 13.9766C240.017 13.9766 237.189 17.0545 237.188 21.2139C237.188 25.3319 240.017 28.4521 244.135 28.4521C248.294 28.4521 251.165 25.3319 251.165 21.2139C251.165 17.0544 248.294 13.9766 244.135 13.9766ZM141.037 13.9766C137.377 13.9766 134.631 16.098 134.257 19.0098H147.858C147.401 16.2645 144.697 13.9767 141.037 13.9766ZM27.8672 6.23926C31.4188 6.23926 34.2986 9.03274 34.2988 12.4785C34.2988 15.9245 31.4189 18.7188 27.8672 18.7188C24.3156 18.7186 21.4365 15.9244 21.4365 12.4785C21.4368 9.03284 24.3158 6.23942 27.8672 6.23926ZM7.50197 0C7.6319 0 7.75984 0.0305 7.87404 0.0878906C7.98815 0.14528 8.0855 0.228277 8.15626 0.329102L14.9053 11.4404C14.9709 11.5459 15.0058 11.6654 15.0059 11.7871C15.0059 11.909 14.9711 12.0292 14.9053 12.1348C14.8392 12.2395 14.7445 12.3263 14.6309 12.3867C14.5172 12.4472 14.3879 12.4786 14.2569 12.4785H0.758804C0.626889 12.4799 0.496788 12.4496 0.381851 12.3896C0.26682 12.3295 0.170502 12.2421 0.103531 12.1367C0.0365794 12.0313 0.000872352 11.9113 1.49894e-05 11.7891C-0.000820171 11.6669 0.0332583 11.5466 0.0986478 11.4404L6.84767 0.329102C6.91843 0.228285 7.0158 0.145281 7.1299 0.0878906C7.24409 0.0305005 7.37204 4.66439e-06 7.50197 0ZM192.227 0C193.89 0.000100319 195.222 1.33131 195.222 2.99512C195.222 4.65886 193.89 6.03115 192.227 6.03125C190.563 6.03125 189.19 4.65892 189.189 2.99512C189.189 1.33125 190.563 0 192.227 0ZM225.302 0C226.965 0.0002539 228.296 1.33141 228.296 2.99512C228.296 4.65876 226.965 6.03099 225.302 6.03125C223.638 6.03125 222.265 4.65892 222.265 2.99512C222.265 1.33125 223.638 0 225.302 0Z" fill="currentColor"/></g><defs><clipPath id="clip0_112_126"><rect width="272.448" height="40" fill="white"/></clipPath></defs></svg>
+      </a>
+
+      <nav class="header__nav" aria-label="Main navigation">
+        <a href="lab.html" class="nav-pill">LAB</a>
+        <a href="#" class="nav-pill">EXPERIMENTS</a>
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button class="lang-switch__btn lang-switch__btn--active" aria-label="English" aria-pressed="true">EN</button>
+          <button class="lang-switch__btn" aria-label="Español" aria-pressed="false">ES</button>
+        </div>
+      </nav>
+
+      <button class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="header-nav">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- ══ MAIN ═════════════════════════════════════════════════ -->
+  <main class="proj-main" id="proj-main" role="main">
+    <div class="proj-main__wrap">
+
+      <!-- Title band -->
+      <div class="proj-title-band">
+        <div class="proj-title-band__inner">
+          <a href="index.html" class="proj-back" aria-label="Back to home">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <g clip-path="url(#clip-back)">
+                <path d="M7.828 10.9999H20V12.9999H7.828L13.192 18.3639L11.778 19.7779L4 11.9999L11.778 4.22192L13.192 5.63592L7.828 10.9999Z" fill="currentColor"/>
+              </g>
+              <defs><clipPath id="clip-back"><rect width="24" height="24" fill="white"/></clipPath></defs>
+            </svg>
+          </a>
+          <div class="proj-title-reveal" style="margin-left: 24px;">
+            <h1 class="proj-h1" id="proj-title">—</h1>
+          </div>
+
+        </div>
+      </div>
+
+
+      <!-- Body: sidebar + modules -->
+      <div class="proj-body">
+
+        <!-- Sidebar -->
+        <aside class="proj-sidebar" aria-label="Información del proyecto">
+
+          <div class="sidebar-block" data-block="credits">
+            <button class="sidebar-block__head" aria-expanded="true">
+              <span class="sidebar-block__dot"></span>
+              <span>Project</span>
+            </button>
+            <div class="sidebar-block__body">
+              <dl class="credits-list">
+                <dt>Client</dt>
+                <dd id="credit-client">—</dd>
+                <dt>Sector</dt>
+                <dd id="credit-industry">—</dd>
+              </dl>
+            </div>
+          </div>
+
+
+          <!-- Testimonial card -->
+          <div class="sidebar-testimonial">
+            <div class="testimonial-card">
+              <svg class="testimonial-card__icon" width="22" height="16" viewBox="0 0 22 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M0 16V9.6C0 6.93333 0.733333 4.73333 2.2 3C3.66667 1.26667 5.8 0.266667 8.6 0L9.6 1.86667C7.93333 2.2 6.6 3 5.6 4.26667C4.6 5.53333 4.1 6.86667 4.1 8.26667H8V16H0ZM12.4 16V9.6C12.4 6.93333 13.1333 4.73333 14.6 3C16.0667 1.26667 18.2 0.266667 21 0L22 1.86667C20.3333 2.2 19 3 18 4.26667C17 5.53333 16.5 6.86667 16.5 8.26667H20.4V16H12.4Z" fill="currentColor"/>
+              </svg>
+              <p class="testimonial-card__quote" id="proj-testimonial-quote">—</p>
+              <div class="testimonial-card__footer">
+                <span class="testimonial-card__name" id="proj-testimonial-name">—</span>
+                <span class="testimonial-card__role" id="proj-testimonial-role">—</span>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+
+        <!-- Modules -->
+        <div class="proj-modules">
+
+          <div class="proj-module proj-module--hero">
+            <div class="proj-img-block proj-img-block--hero" id="mod-hero"></div>
+          </div>
+
+          <div class="proj-module proj-module--lottie" id="mod-lottie2" hidden></div>
+
+          <div class="proj-module proj-module--duo">
+            <div class="proj-img-block proj-img-block--half" id="mod-duo-a"></div>
+            <div class="proj-img-block proj-img-block--half" id="mod-duo-b"></div>
+          </div>
+
+          <div class="proj-module proj-module--lottie" id="mod-lottie" hidden></div>
+
+          <div class="proj-module proj-module--wide">
+            <div class="proj-img-block proj-img-block--wide" id="mod-wide"></div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ══ OTROS PROYECTOS ══════════════════════════════════════ -->
+  <section class="otros-proyectos" id="otros-proyectos" aria-label="Other projects">
+    <div class="otros-proyectos__head">
+      <h2 class="otros-proyectos__label">Other projects</h2>
+      <div class="otros-proyectos__nav">
+        <button class="otros-btn" id="otros-prev" aria-label="Proyecto anterior">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g clip-path="url(#clip-prev)">
+              <path d="M10.828 12L15.778 16.95L14.364 18.364L8 12L14.364 5.63599L15.778 7.04999L10.828 12Z" fill="black"/>
+            </g>
+            <defs><clipPath id="clip-prev"><rect width="24" height="24" fill="white"/></clipPath></defs>
+          </svg>
+        </button>
+        <button class="otros-btn" id="otros-next" aria-label="Proyecto siguiente">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g clip-path="url(#clip-next)">
+              <path d="M13.172 12L8.22205 7.04999L9.63605 5.63599L16 12L9.63605 18.364L8.22205 16.95L13.172 12Z" fill="black"/>
+            </g>
+            <defs><clipPath id="clip-next"><rect width="24" height="24" fill="white"/></clipPath></defs>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="otros-proyectos__wrap">
+      <div class="otros-proyectos__track" id="otros-track">
+        <!-- populated by project.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ════════════════════════════════════════════════ -->
+  <footer class="footer" role="contentinfo">
+    <span class="footer__copy">© 2026 Superficial Design Lab <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:4px;opacity:0.9"><path d="M3.57109 6.7428L3.33458 3.59063L5.64755 2.77974C8.054 1.9361 10.7052 2.15137 12.944 3.37221C14.6036 4.27718 16.5297 4.56628 18.3818 4.18839L22 3.45016V6.695L18.3318 7.44345C16.5375 7.80955 14.6715 7.52945 13.0637 6.6527C10.7628 5.39805 8.03805 5.1768 5.56485 6.04385L3.57109 6.7428Z" fill="currentColor"/><path d="M22 14.426V17.6708L18.5817 18.3683C16.4984 18.7933 14.332 18.4682 12.4653 17.4502C10.4749 16.3649 8.11785 16.1735 5.9784 16.9235L3.66542 17.7344V14.4993L6.06115 13.6594C8.1338 12.9328 10.4173 13.1182 12.3456 14.1697C14.264 15.2159 16.4906 15.5501 18.6317 15.1133L22 14.426Z" fill="currentColor"/><path d="M3.66541 8.29925V12.9098L5.56485 12.2439C8.03805 11.3768 10.7627 11.5981 13.0636 12.8528C14.6714 13.7295 16.5374 14.0096 18.3318 13.6435L22 12.895V8.2259L18.6316 8.91315C16.4906 9.35 14.264 9.0158 12.3455 7.96965C10.4172 6.91815 8.1338 6.7327 6.0611 7.45935L3.66541 8.29925Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4 1V23H2.5V1H4Z" fill="currentColor"/></svg></span>
+    <nav class="footer__legal" aria-label="Legal navigation">
+      <a href="#" class="footer__link">Privacy Policy</a>
+    </nav>
+  </footer>
+
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="scale.js"></script>
+  <script src="project.js?v=18"></script>
+</body>
+</html>

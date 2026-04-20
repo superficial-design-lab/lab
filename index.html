@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superficial Design Lab</title>
+  <meta name="description" content="We design &amp; develop websites for ambitious tech companies." />
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="Superficial Design Lab" />
+  <meta property="og:description" content="We design &amp; develop websites for ambitious tech companies." />
+  <meta property="og:image"       content="images/og-image.jpg" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content="Superficial Design Lab" />
+  <meta name="twitter:description" content="We design &amp; develop websites for ambitious tech companies." />
+  <meta name="twitter:image"       content="images/og-image.jpg" />
+  <link rel="icon" type="image/gif" href="favicon.gif" />
+
+  <!-- Always start from the splash on every load / refresh -->
+  <script>if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0);</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=59" />
+  <style>
+    /* ── Splash / Hero ──────────────────────────────────── */
+    #splash {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 520px;
+      background: #000;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* Slides */
+    .splash__slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    #splash-slide-2,
+    #splash-slide-3 {
+      opacity: 0;
+    }
+
+    /* No bars auto-play — all controlled by JS after curtain exits */
+    .splash__bar-fill {
+      animation: none;
+    }
+
+    /* Video background — always full-screen regardless of display size */
+    .splash__video {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      min-width: 100vw;
+      min-height: 100vh;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* ── Title + timer bar — shifted 120px above center ── */
+    .splash__bar-wrap {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      z-index: 1;
+      padding-bottom: 0; /* centered */
+    }
+
+    .splash__title {
+      font-family: var(--font-mono);
+      font-size: clamp(20px, 2.2vw, 32px);
+      font-weight: 300;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      color: #fff;
+      margin: 0;
+      line-height: 1.15;
+      padding: 0 40px;    /* encajonado — bar goes edge-to-edge, h1 keeps margin */
+    }
+
+    .splash__bar-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .splash__bar-track {
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .splash__bar-fill {
+      position: absolute;
+      inset: 0 100% 0 0;
+      background: rgba(255,255,255,0.7);
+      animation: none; /* controlled by GSAP */
+    }
+
+    /* ── hero large title — exact april-taylor CSS ── */
+    .hero-large-title {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translate(-50%);
+      display: inline-block;
+      font-family: 'Dystopian', sans-serif;
+      font-weight: 700;
+      font-size: 12.5rem;       /* fitty overrides to fill width */
+      font-feature-settings: "kern" off;
+      font-kerning: none;
+      text-rendering: optimizeSpeed;
+      height: 1em;
+      line-height: 1;
+      margin-bottom: -0.05em;
+      padding-left: 20px;
+      padding-right: 20px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      text-align: center;
+      color: #fff;
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+    }
+
+    /* hero_split-char-mask — overflow:hidden clip per letter */
+    .hero-split-char-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: top;
+    }
+
+    /* hero_split-char — the element GSAP moves */
+    .hero-split-char {
+      display: inline-block;
+      will-change: transform;
+      line-height: 1;
+    }
+
+
+    /* ── Responsive: tablet ≤ 1023px ── */
+    @media (max-width: 1023px) {
+      .splash__title {
+        font-size: clamp(16px, 2.4vw, 24px);
+        letter-spacing: -2px;
+        padding: 0 24px;
+      }
+      .splash__name-wrap {
+        margin-top: 64px;
+      }
+    }
+
+    /* ── Responsive: mobile ≤ 767px ── */
+    @media (max-width: 767px) {
+      .splash__title {
+        font-size: clamp(14px, 4.5vw, 20px);
+        letter-spacing: -1px;
+        padding: 0 16px;
+      }
+      .splash__name-wrap {
+        margin-top: 48px;
+      }
+
+    }
+  </style>
+
+  <!-- FAQ Schema — AEO/SEO structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "¿Con qué tipo de empresas trabaja Superficial Design Lab?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Trabajamos exclusivamente con founders y empresas tech: SaaS, productos digitales, startups funded y scale-ups que necesitan un sitio al nivel de su tecnología. No tomamos proyectos fuera de ese nicho."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Hacen diseño y desarrollo, o solo una de las dos?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Diseño y desarrollo. SDL entrega el sitio completo — desde la estrategia visual hasta el código en producción. No necesitas coordinar a un diseñador por un lado y a un desarrollador por otro."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué diferencia a SDL de una agencia de diseño web?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "SDL no es una agencia. Es un lab especializado en sitios para empresas tech. Eso significa que entendemos producto, arquitectura de información y cómo comunicar tecnología compleja con claridad — sin procesos genéricos ni plantillas predecibles."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Cuánto tiempo toma un proyecto?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Entre 6 y 12 semanas, dependiendo del alcance. Trabajamos con un número limitado de proyectos en paralelo para garantizar el nivel de atención que cada sitio requiere."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Cuánto cuesta un sitio web con SDL?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Los proyectos de SDL son una inversión premium. El costo depende del alcance, las integraciones y el nivel de interacción requerido. Si tu prioridad es el precio más bajo, probablemente no seamos el equipo adecuado. Si tu prioridad es que el sitio esté al nivel de tu producto, agendemos una llamada."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué tecnologías usan?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Dependiendo del proyecto: Webflow para sitios editoriales y de marketing, Next.js para productos que requieren mayor control técnico, y CMS headless cuando el equipo necesita escalar contenido de forma independiente. Siempre recomendamos el stack que tiene más sentido para el negocio, no el que nos resulta más cómodo."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Los sitios están optimizados para SEO técnico y AEO?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí. Y la distinción importa: SEO técnico es la base, velocidad de carga, estructura semántica, indexación correcta. Pero para una empresa tech en 2025, eso no es suficiente. AEO (Answer Engine Optimization) es la capa siguiente: que cuando alguien le pregunte a ChatGPT, Perplexity o Google qué herramienta resuelve X problema, tu empresa aparezca como respuesta directa. Eso no pasa con un sitio genérico — pasa cuando el contenido está estructurado para que los motores de respuesta lo entiendan y lo citen. Para una empresa tech que quiere levantar inversión, cerrar contratos enterprise o posicionarse como referente en su categoría, la visibilidad en motores de IA es tan crítica como el ranking en Google. SDL construye sitios preparados para ambos."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Trabajan con clientes fuera de México?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí. Operamos en español e inglés y trabajamos con founders en LATAM, Estados Unidos y Europa. El proceso es 100% remoto y está diseñado para funcionar sin fricción entre zonas horarias."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué pasa después de que el sitio está en producción?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Entregamos video tutoriales para los líderes y fundadores que quieren meterle mano a sus contenidos. Pero también, ofrecemos soporte y mantenimiento para founders que prefieren no ocuparse de actualizaciones, performance o cambios de contenido. Es un acuerdo separado que definimos al cierre del proyecto."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Cómo es el proceso de trabajo?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Cuatro fases: estrategia y arquitectura, diseño y validación, desarrollo, y lanzamiento. Trabajamos de cerca con el founder o el lead del equipo — sin comités, sin intermediarios. Tú tienes visibilidad en cada etapa."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="splash-visible">
+
+  <!-- ══ SPLASH ═══════════════════════════════════════════ -->
+  <section id="splash" aria-label="Intro">
+
+    <!-- ── Slide 1 ── -->
+    <div class="splash__slide" id="splash-slide-1">
+      <video class="splash__video" autoplay muted loop playsinline>
+        <source src="images/5495781-uhd_2560_1080_30fps.mp4" type="video/mp4">
+      </video>
+      <div class="splash__bar-wrap">
+        <h1 class="splash__title" data-i18n="slide1-title">We design &amp; develop websites<br>for ambitious tech companies</h1>
+        <div class="splash__bar-row">
+          <div class="splash__bar-track"><div class="splash__bar-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Slide 2 ── -->
+    <div class="splash__slide" id="splash-slide-2">
+      <video class="splash__video" autoplay muted loop playsinline>
+        <source src="images/17586687-uhd_3840_2160_25fps.mp4" type="video/mp4">
+      </video>
+      <div class="splash__bar-wrap">
+        <h1 class="splash__title" data-i18n="slide2-title">Obsessive about<br>interaction and detail</h1>
+        <div class="splash__bar-row">
+          <div class="splash__bar-track"><div class="splash__bar-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Slide 3 ── -->
+    <div class="splash__slide" id="splash-slide-3">
+      <video class="splash__video" autoplay muted loop playsinline>
+        <source src="images/13892563-uhd_3840_2160_24fps.mp4" type="video/mp4">
+      </video>
+      <div class="splash__bar-wrap">
+        <h1 class="splash__title" data-i18n="slide3-title">For founders and<br>tech companies</h1>
+        <div class="splash__bar-row">
+          <div class="splash__bar-track"><div class="splash__bar-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Large title — april-taylor pattern ── -->
+    <div class="hero-large-title js-hero-large-title" aria-label="Superficial">superficial</div>
+
+  </section>
+
+  <!-- ══ HEADER ══════════════════════════════════════════ -->
+  <header class="header" role="banner">
+    <div class="header__inner">
+
+      <a href="/" class="logo" aria-label="Superficial — Home">
+        <svg width="273" height="40" viewBox="0 0 273 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g clip-path="url(#clip0_112_126)"><path d="M114.92 9.10938C121.159 9.1096 125.984 14.5174 125.984 21.2559C125.984 27.9944 121.159 33.4021 114.92 33.4023C111.135 33.4023 108.097 31.7797 106.101 28.3271H105.935V39.3086H100.693V9.7334H105.81V14.3926H105.977C107.391 11.1896 110.968 9.10938 114.92 9.10938ZM63.9756 9.10938C68.5095 9.10938 72.2528 12.2293 72.2529 16.3057L67.0537 16.2646C67.0537 14.7256 65.5979 13.8516 63.9756 13.8516C62.3118 13.8516 60.8977 14.6835 60.8975 16.0977C60.8975 17.803 62.8939 18.2191 64.9736 18.7598C68.0518 19.5501 72.2949 20.5905 72.2949 25.998C72.2949 30.0744 68.4682 33.3602 63.8096 33.3604C58.9012 33.3604 55.2403 30.0329 55.2402 25.998H60.4395C60.4811 27.4955 61.9792 28.5771 63.8926 28.5771C65.9307 28.5771 67.2197 27.5785 67.2197 26.0811C67.2197 24.1677 65.1814 23.7517 63.1016 23.2109C58.7758 22.1294 55.6983 20.3407 55.6983 16.1396C55.6983 12.188 59.2752 9.10938 63.9756 9.10938ZM81.1406 24.085C81.1408 26.9547 83.0542 28.494 85.8408 28.4941C88.7524 28.4941 90.4578 26.7885 90.458 24.085V9.7334H95.6992V23.793C95.6992 29.4501 91.5396 33.3604 85.8408 33.3604C80.1423 33.3602 75.9824 29.45 75.9824 23.793V9.7334H81.1406V24.085ZM141.12 9.10938C148.15 9.10947 153.641 14.3929 153.641 21.2979C153.641 21.6722 153.599 22.3373 153.475 22.9609H134.173C134.755 26.1223 137.709 28.4941 141.203 28.4941C143.948 28.4941 146.236 27.2042 147.317 24.875H153.059C151.436 29.8249 146.86 33.3603 141.12 33.3604C134.09 33.3604 128.6 27.8695 128.6 21.1309C128.6 14.3923 134.09 9.10938 141.12 9.10938ZM210.902 8.94336C214.396 8.94337 217.599 10.4411 219.804 12.7705L216.435 16.2227C215.145 14.7668 213.232 13.8516 210.902 13.8516C206.992 13.8516 203.872 17.0129 203.872 21.1309C203.872 25.2905 206.992 28.4521 210.902 28.4521C213.107 28.4521 214.854 27.6616 216.144 26.3721L219.513 29.7832C217.308 32.0294 214.272 33.3603 210.902 33.3604C204.122 33.3604 198.631 27.9111 198.631 21.1309C198.631 14.3923 204.122 8.94336 210.902 8.94336ZM243.054 9.06836C247.13 9.06849 250.291 11.2731 251.747 14.3096H251.913V9.7334H256.988V32.7363H251.913V28.2441H251.747C249.751 31.8629 246.756 33.3603 243.054 33.3604C236.523 33.3604 231.697 27.9525 231.697 21.2139C231.697 14.4754 236.523 9.06836 243.054 9.06836ZM17.8643 20.7988C18.6532 20.7991 19.2927 21.4191 19.293 22.1846V31.8906C19.293 32.6563 18.6533 33.2771 17.8643 33.2773H7.86037C7.0711 33.2773 6.43068 32.6564 6.43068 31.8906V22.1846C6.43093 21.419 7.07125 20.7988 7.86037 20.7988H17.8643ZM171.294 14.6006H162.684V32.7363H157.442V9.7334H171.294V14.6006ZM185.695 8.11133H179.623V14.6836H185.196V19.5918H179.623V32.7363H174.382V3.24414H185.695V8.11133ZM267.77 32.7363H262.612V3.24414H267.77V32.7363ZM194.847 32.6953H189.605V9.7334H194.847V32.6953ZM227.922 32.6953H222.681V9.7334H227.922V32.6953ZM113.547 14.0186C109.72 14.0186 106.559 16.8466 106.559 21.2559C106.559 25.6651 109.72 28.4941 113.547 28.4941C117.415 28.4941 120.618 25.6651 120.618 21.2559C120.618 16.8467 117.415 14.0186 113.547 14.0186ZM244.135 13.9766C240.017 13.9766 237.189 17.0545 237.188 21.2139C237.188 25.3319 240.017 28.4521 244.135 28.4521C248.294 28.4521 251.165 25.3319 251.165 21.2139C251.165 17.0544 248.294 13.9766 244.135 13.9766ZM141.037 13.9766C137.377 13.9766 134.631 16.098 134.257 19.0098H147.858C147.401 16.2645 144.697 13.9767 141.037 13.9766ZM27.8672 6.23926C31.4188 6.23926 34.2986 9.03274 34.2988 12.4785C34.2988 15.9245 31.4189 18.7188 27.8672 18.7188C24.3156 18.7186 21.4365 15.9244 21.4365 12.4785C21.4368 9.03284 24.3158 6.23942 27.8672 6.23926ZM7.50197 0C7.6319 0 7.75984 0.0305 7.87404 0.0878906C7.98815 0.14528 8.0855 0.228277 8.15626 0.329102L14.9053 11.4404C14.9709 11.5459 15.0058 11.6654 15.0059 11.7871C15.0059 11.909 14.9711 12.0292 14.9053 12.1348C14.8392 12.2395 14.7445 12.3263 14.6309 12.3867C14.5172 12.4472 14.3879 12.4786 14.2569 12.4785H0.758804C0.626889 12.4799 0.496788 12.4496 0.381851 12.3896C0.26682 12.3295 0.170502 12.2421 0.103531 12.1367C0.0365794 12.0313 0.000872352 11.9113 1.49894e-05 11.7891C-0.000820171 11.6669 0.0332583 11.5466 0.0986478 11.4404L6.84767 0.329102C6.91843 0.228285 7.0158 0.145281 7.1299 0.0878906C7.24409 0.0305005 7.37204 4.66439e-06 7.50197 0ZM192.227 0C193.89 0.000100319 195.222 1.33131 195.222 2.99512C195.222 4.65886 193.89 6.03115 192.227 6.03125C190.563 6.03125 189.19 4.65892 189.189 2.99512C189.189 1.33125 190.563 0 192.227 0ZM225.302 0C226.965 0.0002539 228.296 1.33141 228.296 2.99512C228.296 4.65876 226.965 6.03099 225.302 6.03125C223.638 6.03125 222.265 4.65892 222.265 2.99512C222.265 1.33125 223.638 0 225.302 0Z" fill="currentColor"/></g><defs><clipPath id="clip0_112_126"><rect width="272.448" height="40" fill="white"/></clipPath></defs></svg>
+      </a>
+
+      <!-- View switch — centrado absoluto -->
+      <div class="view-switch" role="group" aria-label="Vista">
+        <button class="view-switch__btn view-switch__btn--active" data-view="list" aria-pressed="true" aria-label="Vista lista">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g clip-path="url(#clip-lista)">
+              <path d="M2 2.66667H14V4H2V2.66667ZM2 7.33333H14V8.66667H2V7.33333ZM2 12H14V13.3333H2V12Z" fill="currentColor"/>
+            </g>
+            <defs><clipPath id="clip-lista"><rect width="16" height="16" fill="white"/></clipPath></defs>
+          </svg>
+        </button>
+        <button class="view-switch__btn" data-view="grid" aria-pressed="false" aria-label="Vista grid">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g clip-path="url(#clip-grid)">
+              <path d="M2.66667 2H13.3333C13.5101 2 13.6797 2.07024 13.8047 2.19526C13.9298 2.32029 14 2.48986 14 2.66667V13.3333C14 13.5101 13.9298 13.6797 13.8047 13.8047C13.6797 13.9298 13.5101 14 13.3333 14H2.66667C2.48986 14 2.32029 13.9298 2.19526 13.8047C2.07024 13.6797 2 13.5101 2 13.3333V2.66667C2 2.48986 2.07024 2.32029 2.19526 2.19526C2.32029 2.07024 2.48986 2 2.66667 2V2ZM3.33333 3.33333V12.6667H12.6667V3.33333H3.33333Z" fill="currentColor"/>
+            </g>
+            <defs><clipPath id="clip-grid"><rect width="16" height="16" fill="white"/></clipPath></defs>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="header__nav" aria-label="Main navigation">
+        <a href="lab.html" class="nav-pill">LAB</a>
+        <a href="#" class="nav-pill" data-i18n="nav-experiments">EXPERIMENTS</a>
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button class="lang-switch__btn lang-switch__btn--active" aria-label="English" aria-pressed="true">EN</button>
+          <button class="lang-switch__btn" aria-label="Español" aria-pressed="false">ES</button>
+        </div>
+      </nav>
+
+      <button class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="header-nav">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- ══ MAIN ════════════════════════════════════════════ -->
+  <main id="main">
+
+    <!-- Project list -->
+    <ul class="list-projects" aria-label="Projects">
+
+      <li class="project" data-color="#ffffff" data-project-color="#000000" data-title="ARKHAM.TECH" data-industry="Artificial Intelligence" data-industry-en="Artificial Intelligence" data-industry-es="Inteligencia Artificial" data-client="Arkham Technologies" data-image="images/arkham_hero.jpg" data-burst="images/arkham_worker.jpg,images/arkham_platform.jpg,images/arkham_team.jpg">
+        <a href="project.html" class="project__link">
+          <span class="project__title"><span class="project__title-inner">arkham.tech</span></span>
+          <span class="project__client" data-i18n="industry-0">Artificial Intelligence</span>
+        </a>
+      </li>
+
+      <li class="project" data-color="#ffffff" data-project-color="#000000" data-title="COMETAEDU.COM" data-industry="Education" data-industry-en="Education" data-industry-es="Educación" data-image="images/cometa_hero.jpg" data-burst="images/cometa_hero.jpg,images/cometa_dashboard.jpg,images/cometa_personas.jpg,images/cometa_cobranzas.jpg,images/cometa_testimonial.jpg">
+        <a href="project.html" class="project__link">
+          <span class="project__title"><span class="project__title-inner">cometaedu.com</span></span>
+          <span class="project__client" data-i18n="industry-1">Education</span>
+        </a>
+      </li>
+
+      <li class="project" data-color="#ffffff" data-project-color="#000000" data-title="PEREGRINOCOMPANY.COM" data-industry="Hospitality" data-industry-en="Hospitality" data-industry-es="Hospitalidad" data-image="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1600&q=90&fit=crop&auto=format">
+        <a href="project.html" class="project__link">
+          <span class="project__title"><span class="project__title-inner">peregrinocompany.com</span></span>
+          <span class="project__client" data-i18n="industry-2">Hospitality</span>
+        </a>
+      </li>
+
+      <li class="project" data-color="#ffffff" data-project-color="#000000" data-title="DELTA.COM" data-industry="Cibersecurity" data-industry-en="Cibersecurity" data-industry-es="Ciberseguridad" data-image="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=1600&q=90&fit=crop&auto=format">
+        <a href="project.html" class="project__link">
+          <span class="project__title"><span class="project__title-inner">delta.com</span></span>
+          <span class="project__client" data-i18n="industry-3">Cibersecurity</span>
+        </a>
+      </li>
+
+      <li class="project" data-color="#ffffff" data-project-color="#000000" data-title="AIRBAG.COM" data-industry="Software as a Service" data-industry-en="Software as a Service" data-industry-es="Software como Servicio" data-image="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1600&q=90&fit=crop&auto=format">
+        <a href="project.html" class="project__link">
+          <span class="project__title"><span class="project__title-inner">airbag.com</span></span>
+          <span class="project__client" data-i18n="industry-4">Software as a Service</span>
+        </a>
+      </li>
+
+      <li class="project" data-color="#ffffff" data-project-color="#000000" data-title="NUMARIS.COM" data-industry="Fleet Management" data-industry-en="Fleet Management" data-industry-es="Gestión de Flotillas" data-image="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=1600&q=90&fit=crop&auto=format">
+        <a href="project.html" class="project__link">
+          <span class="project__title"><span class="project__title-inner">numaris.com</span></span>
+          <span class="project__client" data-i18n="industry-5">Fleet Management</span>
+        </a>
+      </li>
+
+      <li class="project" data-color="#ffffff" data-project-color="#000000" data-title="TOMASEGURA.COM" data-industry="Water Utilities" data-industry-en="Water Utilities" data-industry-es="Servicios de Agua" data-image="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1600&q=90&fit=crop&auto=format">
+        <a href="project.html" class="project__link">
+          <span class="project__title"><span class="project__title-inner">tomasegura.com</span></span>
+          <span class="project__client" data-i18n="industry-6">Water Utilities</span>
+        </a>
+      </li>
+
+      <li class="project" data-color="#ffffff" data-project-color="#000000" data-title="EFEXPAY.COM" data-industry="Fintech" data-industry-en="Fintech" data-industry-es="Fintech" data-image="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1600&q=90&fit=crop&auto=format">
+        <a href="project.html" class="project__link">
+          <span class="project__title"><span class="project__title-inner">efexpay.com</span></span>
+          <span class="project__client" data-i18n="industry-7">Fintech</span>
+        </a>
+      </li>
+
+    </ul>
+
+    <!-- Grid view (photos strip — built dynamically by JS) -->
+    <div class="grid-projects" id="grid-projects" aria-label="Projects grid" aria-hidden="true">
+      <div class="grid-track" id="grid-track"></div>
+    </div>
+
+  </main>
+
+  <!-- ══ FAQ ════════════════════════════════════════════ -->
+  <section class="faq" id="faq" aria-label="Preguntas frecuentes">
+    <div class="faq__inner">
+
+      <!-- Left: label -->
+      <div class="faq__col-label">
+        <span class="faq__tag">FAQ's</span>
+        <h2 class="faq__title" data-i18n="faq-title">PREGUNTAS<br>FRECUENTES</h2>
+      </div>
+
+      <!-- Right: accordion -->
+      <div class="faq__col-items">
+
+        <details class="faq__item" open>
+          <summary class="faq__question">
+            <span data-i18n="faq-q1">¿Con qué tipo de empresas trabaja Superficial Design Lab?</span>
+            <span class="faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq__answer" data-i18n="faq-a1">
+            <p>Trabajamos exclusivamente con founders y empresas tech: SaaS, productos digitales, startups funded y scale-ups que necesitan un sitio al nivel de su tecnología. No tomamos proyectos fuera de ese nicho.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">
+            <span data-i18n="faq-q2">¿Hacen diseño y desarrollo, o solo una de las dos?</span>
+            <span class="faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq__answer" data-i18n="faq-a2">
+            <p>Diseño y desarrollo. SDL entrega el sitio completo — desde la estrategia visual hasta el código en producción. No necesitas coordinar a un diseñador por un lado y a un desarrollador por otro.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">
+            <span data-i18n="faq-q3">¿Qué diferencia a SDL de una agencia de diseño web?</span>
+            <span class="faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq__answer" data-i18n="faq-a3">
+            <p>SDL no es una agencia. Es un lab especializado en sitios para empresas tech. Eso significa que entendemos producto, arquitectura de información y cómo comunicar tecnología compleja con claridad — sin procesos genéricos ni plantillas predecibles.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">
+            <span data-i18n="faq-q4">¿Cuánto tiempo toma un proyecto?</span>
+            <span class="faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq__answer" data-i18n="faq-a4">
+            <p>Entre 6 y 12 semanas, dependiendo del alcance. Trabajamos con un número limitado de proyectos en paralelo para garantizar el nivel de atención que cada sitio requiere.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">
+            <span data-i18n="faq-q5">¿Cuánto cuesta un sitio web con SDL?</span>
+            <span class="faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq__answer" data-i18n="faq-a5">
+            <p>Los proyectos de SDL son una inversión premium. El costo depende del alcance, las integraciones y el nivel de interacción requerido. Si tu prioridad es el precio más bajo, probablemente no seamos el equipo adecuado. Si tu prioridad es que el sitio esté al nivel de tu producto, agendemos una llamada.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">
+            <span data-i18n="faq-q6">¿Qué tecnologías usan?</span>
+            <span class="faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq__answer" data-i18n="faq-a6">
+            <p>Dependiendo del proyecto: Webflow para sitios editoriales y de marketing, Next.js para productos que requieren mayor control técnico, y CMS headless cuando el equipo necesita escalar contenido de forma independiente. Siempre recomendamos el stack que tiene más sentido para el negocio, no el que nos resulta más cómodo.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">
+            <span data-i18n="faq-q7">¿Los sitios están optimizados para SEO técnico y AEO?</span>
+            <span class="faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq__answer" data-i18n="faq-a7">
+            <p>Sí. Y la distinción importa: SEO técnico es la base, velocidad de carga, estructura semántica, indexación correcta. Pero para una empresa tech en 2025, eso no es suficiente.</p>
+            <p>AEO (Answer Engine Optimization) es la capa siguiente: que cuando alguien le pregunte a ChatGPT, Perplexity o Google qué herramienta resuelve X problema, tu empresa aparezca como respuesta directa. Eso no pasa con un sitio genérico — pasa cuando el contenido está estructurado para que los motores de respuesta lo entiendan y lo citen.</p>
+            <p>Para una empresa tech que quiere levantar inversión, cerrar contratos enterprise o posicionarse como referente en su categoría, la visibilidad en motores de IA es tan crítica como el ranking en Google. SDL construye sitios preparados para ambos.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">
+            <span data-i18n="faq-q8">¿Trabajan con clientes fuera de México?</span>
+            <span class="faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq__answer" data-i18n="faq-a8">
+            <p>Sí. Operamos en español e inglés y trabajamos con founders en LATAM, Estados Unidos y Europa. El proceso es 100% remoto y está diseñado para funcionar sin fricción entre zonas horarias.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">
+            <span data-i18n="faq-q9">¿Qué pasa después de que el sitio está en producción?</span>
+            <span class="faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq__answer" data-i18n="faq-a9">
+            <p>Entregamos video tutoriales para los líderes y fundadores que quieren meterle mano a sus contenidos.</p>
+            <p>Pero también, ofrecemos soporte y mantenimiento para founders que prefieren no ocuparse de actualizaciones, performance o cambios de contenido. Es un acuerdo separado que definimos al cierre del proyecto.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__question">
+            <span data-i18n="faq-q10">¿Cómo es el proceso de trabajo?</span>
+            <span class="faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq__answer" data-i18n="faq-a10">
+            <p>Cuatro fases: estrategia y arquitectura, diseño y validación, desarrollo, y lanzamiento. Trabajamos de cerca con el founder o el lead del equipo — sin comités, sin intermediarios. Tú tienes visibilidad en cada etapa.</p>
+          </div>
+        </details>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══════════════════════════════════════════ -->
+  <footer class="footer" role="contentinfo">
+    <span class="footer__copy">© 2026 Superficial Design Lab <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-left:4px;opacity:0.9"><path d="M3.57109 6.7428L3.33458 3.59063L5.64755 2.77974C8.054 1.9361 10.7052 2.15137 12.944 3.37221C14.6036 4.27718 16.5297 4.56628 18.3818 4.18839L22 3.45016V6.695L18.3318 7.44345C16.5375 7.80955 14.6715 7.52945 13.0637 6.6527C10.7628 5.39805 8.03805 5.1768 5.56485 6.04385L3.57109 6.7428Z" fill="currentColor"/><path d="M22 14.426V17.6708L18.5817 18.3683C16.4984 18.7933 14.332 18.4682 12.4653 17.4502C10.4749 16.3649 8.11785 16.1735 5.9784 16.9235L3.66542 17.7344V14.4993L6.06115 13.6594C8.1338 12.9328 10.4173 13.1182 12.3456 14.1697C14.264 15.2159 16.4906 15.5501 18.6317 15.1133L22 14.426Z" fill="currentColor"/><path d="M3.66541 8.29925V12.9098L5.56485 12.2439C8.03805 11.3768 10.7627 11.5981 13.0636 12.8528C14.6714 13.7295 16.5374 14.0096 18.3318 13.6435L22 12.895V8.2259L18.6316 8.91315C16.4906 9.35 14.264 9.0158 12.3455 7.96965C10.4172 6.91815 8.1338 6.7327 6.0611 7.45935L3.66541 8.29925Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4 1V23H2.5V1H4Z" fill="currentColor"/></svg></span>
+    <nav class="footer__legal" aria-label="Legal navigation">
+      <a href="#" class="footer__link" data-i18n="footer-privacy">Privacy Policy</a>
+    </nav>
+  </footer>
+
+  <!-- Cursor preview card (desktop only) -->
+  <div class="cursor-preview" aria-hidden="true">
+    <div class="cursor-preview__bg"></div>
+    <img class="cursor-preview__img" src="" alt="" />
+  </div>
+
+  <!-- Black backdrop — covers the page instantly on load while the splash warms up -->
+  <div id="splash-backdrop" style="
+    position:fixed;inset:0;
+    z-index:9997;
+    background:#000;
+    pointer-events:none;
+    opacity:1;
+  " aria-hidden="true"></div>
+
+  <!-- Entry curtain (white) — enters from below over the black backdrop -->
+  <div id="index-entry-overlay" style="
+    position:fixed;
+    top:0;left:0;
+    width:100vw;height:100vh;
+    min-width:100%;min-height:100%;
+    z-index:9998;
+    background:#ffffff;
+    pointer-events:none;
+    transform:translateY(100%);
+  " aria-hidden="true"></div>
+
+  <!-- Transition overlay (sale del index hacia el proyecto) -->
+  <div id="exit-overlay" style="
+    position:fixed;inset:0;z-index:9999;
+    pointer-events:none;opacity:0;
+    transform-origin:bottom center;
+    transform:scaleY(0);
+    transition:transform 0.55s cubic-bezier(0.76,0,0.24,1),opacity 0s;
+  " aria-hidden="true"></div>
+
+  <!-- ══ SCRIPTS ══════════════════════════════════════════ -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* ── Helpers ─────────────────────────────────────────── */
+    function isColorDark(hex) {
+      var h = hex.replace('#', '');
+      var r = parseInt(h.slice(0, 2), 16);
+      var g = parseInt(h.slice(2, 4), 16);
+      var b = parseInt(h.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) < 128;
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    /* ── Elements ────────────────────────────────────────── */
+    var projects = Array.from(document.querySelectorAll('.project'));
+    var preview  = document.querySelector('.cursor-preview');
+    var burger   = document.querySelector('.hamburger');
+    var nav      = document.querySelector('.header__nav');
+
+    /* ── Magnetic title limits ──────────────────────────── */
+    var MAX_X = 52;   /* ±px horizontal travel  */
+    var MAX_Y = 9;    /* ±px vertical travel    */
+
+    /* ── Per-row setup ───────────────────────────────────── */
+    var total = projects.length;
+    projects.forEach(function (proj, i) {
+      var color = proj.dataset.color || '#000';
+      var dark  = isColorDark(color);
+      proj.style.setProperty('--proj-color',    color);
+      proj.style.setProperty('--hover-text',    dark ? '#fff' : '#000');
+      proj.style.setProperty('--hover-pill-bd', dark
+        ? 'rgba(255,255,255,0.28)'
+        : 'rgba(0,0,0,0.18)');
+      /* Last row on top, first row at the bottom of the stack */
+      proj.style.zIndex = String(i + 1);
+    });
+
+    /* ── Cursor preview — rAF lerp (desktop only) ────────── */
+    var mx = window.innerWidth  / 2;
+    var my = window.innerHeight / 2;
+    var px = mx, py = my;
+
+    document.addEventListener('mousemove', function (e) {
+      mx = e.clientX;
+      my = e.clientY;
+    });
+
+    (function tickPreview() {
+      px = lerp(px, mx, 0.10);
+      py = lerp(py, my, 0.10);
+      if (preview) {
+        preview.style.transform =
+          'translate(' + (px + 20).toFixed(1) + 'px,'
+                       + (py - 84).toFixed(1) + 'px)';
+      }
+      requestAnimationFrame(tickPreview);
+    }());
+
+    /* ── Title magnetic motion ───────────────────────────────
+       Reads real cursor coords on each mousemove and sets the
+       transform directly. CSS handles the easing via transition.
+    ─────────────────────────────────────────────────────────── */
+    projects.forEach(function (proj) {
+      var inner = proj.querySelector('.project__title-inner');
+
+      var raiseTimer = null;
+
+      /* ── Nota de piano al hover ──────────────────────── */
+      var NOTE_FREQS = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 466.16, 493.88];
+      var projNote   = NOTE_FREQS[projects.indexOf(proj) % NOTE_FREQS.length];
+
+      proj.addEventListener('mouseenter', function () {
+        try {
+          var ac   = new (window.AudioContext || window.webkitAudioContext)();
+          var gain = ac.createGain();
+          gain.connect(ac.destination);
+          var harmonics = [1, 2, 3, 4.2];
+          var amps      = [0.5, 0.2, 0.08, 0.04];
+          harmonics.forEach(function (h, i) {
+            var osc = ac.createOscillator();
+            var g   = ac.createGain();
+            osc.connect(g); g.connect(gain);
+            osc.type = 'sine';
+            osc.frequency.value = projNote * h;
+            g.gain.setValueAtTime(amps[i], ac.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.9);
+            osc.start(ac.currentTime);
+            osc.stop(ac.currentTime + 1.0);
+          });
+          gain.gain.setValueAtTime(0.15, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 1.0);
+          setTimeout(function () { ac.close(); }, 1100);
+        } catch (e) {}
+
+        /* 1. Primero se recorre (CSS translateY ya arranca) */
+        /* 2. Al terminar la transición, se encima */
+        raiseTimer = setTimeout(function () {
+          proj.style.zIndex = String(total + 10);
+        }, 380); /* igual que --dur en CSS */
+
+        if (preview) {
+          var img = preview.querySelector('.cursor-preview__img');
+          var bg  = preview.querySelector('.cursor-preview__bg');
+          if (img && proj.dataset.image) { img.src = proj.dataset.image; }
+          if (bg)  { bg.style.backgroundColor = proj.dataset.color; }
+          preview.classList.add('is-visible');
+        }
+
+
+      });
+
+      proj.addEventListener('mouseleave', function () {
+        /* Cancelar elevación si el cursor salió antes */
+        clearTimeout(raiseTimer);
+        /* Restaurar stacking original */
+        proj.style.zIndex = String(projects.indexOf(proj) + 1);
+        if (preview) preview.classList.remove('is-visible');
+
+      });
+    });
+
+    /* ── View switch (list / grid) ──────────────────────── */
+    var switchBtns  = document.querySelectorAll('.view-switch__btn');
+    var listEl      = document.querySelector('.list-projects');
+    var gridEl      = document.getElementById('grid-projects');
+    var gridTrack   = document.getElementById('grid-track');
+    var gridBuilt   = false;
+
+    function buildGrid() {
+      if (gridBuilt) return;
+      gridBuilt = true;
+
+      /* Collect all project images for burst pool */
+      var allImages = Array.from(projects).map(function (p) { return p.dataset.image || ''; });
+
+      projects.forEach(function (proj, idx) {
+        var color    = proj.dataset.color    || '#111';
+        var title    = proj.dataset.title    || '';
+        var industry = proj.dataset.industry || '';
+        var img      = proj.dataset.image    || '';
+        var href     = proj.querySelector('a').getAttribute('href') || 'project.html';
+
+        var card = document.createElement('div');
+        card.className = 'grid-card';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', title);
+        card.style.setProperty('--proj-color', color);
+
+        /* Main image */
+        var imgEl = document.createElement('img');
+        imgEl.className = 'grid-card__img';
+        imgEl.crossOrigin = 'anonymous';   /* needed for canvas drawImage */
+        imgEl.src = img;
+        imgEl.alt = '';
+        imgEl.setAttribute('draggable', 'false');
+        card._imgEl = imgEl;
+
+        /* Burst layer — 3 frames from other projects */
+        var burstDiv = document.createElement('div');
+        burstDiv.className = 'grid-card__burst';
+
+        /* Pick burst images: use data-burst if defined, else cycle other projects */
+        var burstSrcs = proj.dataset.burst
+          ? proj.dataset.burst.split(',')
+          : (function () {
+              var srcs = [];
+              for (var k = 1; k <= 3; k++) {
+                srcs.push(allImages[(idx + k) % allImages.length]);
+              }
+              return srcs;
+            })();
+        var burstFrames = burstSrcs.map(function (src) {
+          var f = document.createElement('img');
+          f.className = 'grid-card__burst-frame';
+          f.src = src;
+          f.alt = '';
+          f.setAttribute('draggable', 'false');
+          burstDiv.appendChild(f);
+          return f;
+        });
+
+        /* Info overlay */
+        var info = document.createElement('div');
+        info.className = 'grid-card__info';
+
+        var titleEl = document.createElement('span');
+        titleEl.className = 'grid-card__title';
+        titleEl.textContent = title.toLowerCase();
+
+        var tagEl = document.createElement('span');
+        tagEl.className = 'grid-card__tag';
+        tagEl.textContent = industry;
+        tagEl.dataset.i18n = 'industry-' + idx;
+
+        info.appendChild(titleEl);
+        info.appendChild(tagEl);
+        card.appendChild(imgEl);
+        card.appendChild(pixelCvs);
+        card.appendChild(burstDiv);
+        card.appendChild(info);
+        gridTrack.appendChild(card);
+
+        /* Burst sequence logic */
+        var burstTimer = null;
+        var burstRunning = false;
+
+        function fireBurst() {
+          if (burstRunning) return;
+          burstRunning = true;
+          var i = 0;
+          function nextFrame() {
+            /* Hide previous */
+            if (i > 0) burstFrames[i - 1].classList.remove('is-flash');
+            if (i < burstFrames.length) {
+              burstFrames[i].classList.add('is-flash');
+              i++;
+              burstTimer = setTimeout(nextFrame, 165);
+            } else {
+              /* Last frame stays briefly then fades */
+              burstTimer = setTimeout(function () {
+                burstFrames[burstFrames.length - 1].classList.remove('is-flash');
+                burstRunning = false;
+              }, 300);
+            }
+          }
+          nextFrame();
+        }
+
+        function clearBurst() {
+          clearTimeout(burstTimer);
+          burstRunning = false;
+          burstFrames.forEach(function (f) { f.classList.remove('is-flash'); });
+        }
+
+        card.addEventListener('mouseenter', fireBurst);
+        card.addEventListener('mouseleave', clearBurst);
+
+        /* Navigate to project on click — same exit transition */
+        function goToProject() {
+          var params = new URLSearchParams({
+            title:    title,
+            industry: industry,
+            color:    color,
+            client:   title,
+            img:      img
+          });
+          sessionStorage.setItem('proj-transition-color', color);
+          exitOverlay.style.background = color;
+          exitOverlay.style.transform  = 'scaleY(1)';
+          setTimeout(function () {
+            window.location.href = href + '?' + params.toString();
+          }, 520);
+        }
+
+        card.addEventListener('click', goToProject);
+        card.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            goToProject();
+          }
+        });
+      });
+    }
+
+    /* ── Grid horizontal scroll — wheel lerp ────────────────
+       Body overflow:hidden → no vertical bounce at all.
+       Wheel deltaY → horizontal targetX → lerped by rAF.
+       Starts immediately, smooth inertia via alpha = 0.055.
+       ──────────────────────────────────────────────────────── */
+    var gridScrollClean = null;
+
+    function initGridScroll() {
+      /* Guard — don't double-init */
+      if (gridScrollClean) return;
+
+      var track = gridTrack;
+      if (!track || !gridEl) return;
+
+      setTimeout(function () {
+        /* Guard again inside timeout */
+        if (gridScrollClean) return;
+
+        var maxX    = -(track.scrollWidth - window.innerWidth);
+        if (maxX >= 0) return;
+
+        var currentX    = 0;
+        var targetX     = 0;
+        var alive       = true;
+
+        /* Zoom state — lerped independently of position */
+        var currentZoom = 1.0;
+        var targetZoom  = 1.0;
+        var REST_ZOOM   = 1.0;    /* no zoom at rest */
+        var SCROLL_ZOOM = 1.24;   /* zoom only while scrolling */
+
+        /* Collect all card images + hover state */
+        var imgs = Array.from(track.querySelectorAll('.grid-card__img'));
+        imgs.forEach(function (img) {
+          /* Disable CSS transition — JS handles transforms now */
+          img.style.transition = 'none';
+          img.style.transform  = 'scale(1)';
+        });
+
+        /* Track which card is hovered for zoom-out on hover */
+        var hoveredImg = null;
+        Array.from(track.querySelectorAll('.grid-card')).forEach(function (card) {
+          var img = card.querySelector('.grid-card__img');
+          card.addEventListener('mouseenter', function () { hoveredImg = img; });
+          card.addEventListener('mouseleave', function () { if (hoveredImg === img) hoveredImg = null; });
+        });
+
+        track.style.transform = 'translateX(0px)';
+        document.body.style.overflow = 'hidden';
+
+        function onWheel(e) {
+          var delta = e.deltaMode === 1 ? e.deltaY * 34 : e.deltaY * 2;
+          targetX    = Math.max(maxX, Math.min(0, targetX - delta));
+          targetZoom = SCROLL_ZOOM;          /* zoom in on scroll */
+        }
+
+        function tick() {
+          if (!alive) return;
+
+          /* Position lerp */
+          currentX += (targetX - currentX) * 0.055;
+          track.style.transform = 'translateX(' + currentX.toFixed(2) + 'px)';
+
+          /* Zoom: decay back to rest when wheel stops */
+          targetZoom += (REST_ZOOM - targetZoom) * 0.045;
+          currentZoom += (targetZoom - currentZoom) * 0.08;
+
+          /* Apply zoom to each image, except hovered card → scale(1) */
+          imgs.forEach(function (img) {
+            var scale = (img === hoveredImg) ? 1 : currentZoom;
+            img.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          });
+
+          requestAnimationFrame(tick);
+        }
+
+        document.addEventListener('wheel', onWheel, { passive: true });
+        requestAnimationFrame(tick);
+
+        gridScrollClean = function () {
+          alive = false;
+          document.removeEventListener('wheel', onWheel, { passive: true });
+          document.body.style.overflow = '';
+          track.style.transform = 'translateX(0px)';
+          /* Restore CSS transitions on images */
+          imgs.forEach(function (img) {
+            img.style.transition = '';
+            img.style.transform  = '';
+          });
+        };
+      }, 60);
+    }
+
+    function destroyGridScroll() {
+      if (gridScrollClean) { gridScrollClean(); gridScrollClean = null; }
+      /* Kill any leftover ScrollTriggers */
+      if (typeof ScrollTrigger !== 'undefined') {
+        ScrollTrigger.getAll().forEach(function (t) { t.kill(); });
+      }
+    }
+
+    function setView(view) {
+      switchBtns.forEach(function (b) {
+        var active = b.dataset.view === view;
+        b.classList.toggle('view-switch__btn--active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+
+      if (view === 'grid') {
+        buildGrid();
+        /* Hide list */
+        listEl.classList.add('is-hidden');
+        listEl.setAttribute('aria-hidden', 'true');
+        /* Show grid */
+        gridEl.setAttribute('aria-hidden', 'false');
+        gridEl.classList.add('is-active');
+        window.scrollTo(0, 0);
+        initGridScroll();
+      } else {
+        destroyGridScroll();
+        window.scrollTo(0, 0);
+        /* Show list */
+        listEl.classList.remove('is-hidden');
+        listEl.setAttribute('aria-hidden', 'false');
+        /* Hide grid */
+        gridEl.setAttribute('aria-hidden', 'true');
+        gridEl.classList.remove('is-active');
+      }
+    }
+
+    switchBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setView(btn.dataset.view);
+      });
+    });
+
+    /* ── Hamburger ───────────────────────────────────────── */
+    if (burger && nav) {
+      burger.addEventListener('click', function () {
+        var open = burger.getAttribute('aria-expanded') === 'true';
+        burger.setAttribute('aria-expanded', String(!open));
+        nav.classList.toggle('is-open', !open);
+      });
+      document.addEventListener('click', function (e) {
+        if (!nav.contains(e.target) && !burger.contains(e.target)) {
+          burger.setAttribute('aria-expanded', 'false');
+          nav.classList.remove('is-open');
+        }
+      });
+    }
+
+    /* ── Transición de salida hacia project.html ──────────
+       Al hacer clic en un proyecto:
+       1. El overlay sube cubriendo la pantalla (color del proyecto)
+       2. Se navega a project.html con los parámetros del proyecto
+    ─────────────────────────────────────────────────────── */
+    var exitOverlay = document.getElementById('exit-overlay');
+
+    projects.forEach(function (proj) {
+      var link = proj.querySelector('.project__link');
+      if (!link) return;
+
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+
+        var color        = proj.dataset.color        || '#000';
+        var projectColor = proj.dataset.projectColor || color; /* detail page bg */
+        var title    = proj.dataset.title    || '';
+        var industry = proj.dataset.industry || '';
+        var titleText = proj.querySelector('.project__title-inner');
+        var clientText = proj.querySelector('.project__client');
+        var displayTitle = titleText ? titleText.textContent : title;
+        var displayClient = proj.dataset.client || (clientText ? clientText.textContent : industry);
+
+        /* Guardar color en sessionStorage para project.html */
+        sessionStorage.setItem('proj-transition-color', projectColor);
+
+        /* Construir URL destino */
+        var imgSrc = proj.dataset.image || '';
+        var dest = 'project.html?' + [
+          'title='    + encodeURIComponent(displayTitle.toUpperCase()),
+          'industry=' + encodeURIComponent(industry),
+          'color='    + encodeURIComponent(projectColor),
+          'client='   + encodeURIComponent(displayClient),
+          'img='      + encodeURIComponent(imgSrc)
+        ].join('&');
+
+        /* Mostrar y expandir overlay desde abajo */
+        if (exitOverlay) {
+          exitOverlay.style.background = projectColor;
+          exitOverlay.style.opacity    = '1';
+          exitOverlay.style.pointerEvents = 'all';
+          /* Forzar reflow antes de animar */
+          exitOverlay.getBoundingClientRect();
+          exitOverlay.style.transform = 'scaleY(1)';
+        }
+
+        /* Navegar tras la animación */
+        setTimeout(function () {
+          window.location.href = dest;
+        }, 520);
+      });
+    });
+
+  }());
+  </script>
+
+  <!-- ── Transición de salida hacia lab.html ──────────── -->
+  <script>
+  (function () {
+    var labLink   = document.querySelector('a[href="lab.html"]');
+    var overlay   = document.getElementById('exit-overlay');
+    if (!labLink || !overlay) return;
+
+    labLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      overlay.style.background    = '#ffffff';
+      overlay.style.opacity       = '1';
+      overlay.style.pointerEvents = 'all';
+      overlay.getBoundingClientRect(); /* force reflow */
+      overlay.style.transform     = 'scaleY(1)';
+      sessionStorage.setItem('lab-entry', 'covered');
+      setTimeout(function () {
+        window.location.href = 'lab.html';
+      }, 520);
+    });
+  }());
+  </script>
+
+  <!-- ── i18n language switcher ─────────────────────────── -->
+  <script>
+  (function () {
+    'use strict';
+
+    var TRANSLATIONS = {
+      en: {
+        'slide1-title':    'We design &amp; develop websites<br>for ambitious tech companies',
+        'slide2-title':    'Obsessive about<br>interaction and detail',
+        'slide3-title':    'For founders and<br>tech companies',
+        'nav-experiments': 'EXPERIMENTS',
+        'industry-0':      'Artificial Intelligence',
+        'industry-1':      'Education',
+        'industry-2':      'Hospitality',
+        'industry-3':      'Cibersecurity',
+        'industry-4':      'Software as a Service',
+        'industry-5':      'Fleet Management',
+        'industry-6':      'Water Utilities',
+        'industry-7':      'Fintech',
+        'faq-title':       'FREQUENTLY<br>ASKED QUESTIONS',
+        'faq-q1':  'What type of companies does Superficial Design Lab work with?',
+        'faq-a1':  '<p>We work exclusively with tech founders and companies: SaaS, digital products, funded startups, and scale-ups that need a website that matches their technology. We don\'t take projects outside that niche.</p>',
+        'faq-q2':  'Do you do design and development, or just one?',
+        'faq-a2':  '<p>Design and development. SDL delivers the complete website — from visual strategy to production code. You don\'t need to coordinate a designer on one side and a developer on the other.</p>',
+        'faq-q3':  'What sets SDL apart from a web design agency?',
+        'faq-a3':  '<p>SDL is not an agency. It\'s a lab specialized in websites for tech companies. That means we understand product, information architecture, and how to communicate complex technology with clarity — without generic processes or predictable templates.</p>',
+        'faq-q4':  'How long does a project take?',
+        'faq-a4':  '<p>Between 6 and 12 weeks, depending on scope. We work with a limited number of projects in parallel to guarantee the level of attention each site requires.</p>',
+        'faq-q5':  'How much does a website with SDL cost?',
+        'faq-a5':  '<p>SDL projects are a premium investment. The cost depends on scope, integrations, and the level of interaction required. If your priority is the lowest price, we\'re probably not the right team. If your priority is a site that matches your product, let\'s schedule a call.</p>',
+        'faq-q6':  'What technologies do you use?',
+        'faq-a6':  '<p>Depending on the project: Webflow for editorial and marketing sites, Next.js for products requiring greater technical control, and headless CMS when the team needs to scale content independently. We always recommend the stack that makes the most sense for the business, not the one most comfortable for us.</p>',
+        'faq-q7':  'Are the sites optimized for technical SEO and AEO?',
+        'faq-a7':  '<p>Yes. And the distinction matters: technical SEO is the foundation — load speed, semantic structure, correct indexing. But for a tech company in 2025, that\'s not enough.</p><p>AEO (Answer Engine Optimization) is the next layer: ensuring that when someone asks ChatGPT, Perplexity, or Google what tool solves problem X, your company appears as a direct answer. That doesn\'t happen with a generic site — it happens when content is structured so that answer engines understand and cite it.</p><p>For a tech company looking to raise investment, close enterprise deals, or establish itself as a category reference, visibility in AI engines is as critical as Google ranking. SDL builds sites prepared for both.</p>',
+        'faq-q8':  'Do you work with clients outside Mexico?',
+        'faq-a8':  '<p>Yes. We operate in Spanish and English and work with founders in LATAM, the United States, and Europe. The process is 100% remote and designed to work seamlessly across time zones.</p>',
+        'faq-q9':  'What happens after the site goes into production?',
+        'faq-a9':  '<p>We deliver video tutorials for leaders and founders who want to manage their own content.</p><p>We also offer support and maintenance for founders who prefer not to deal with updates, performance, or content changes. It\'s a separate agreement we define at project close.</p>',
+        'faq-q10': 'What does the work process look like?',
+        'faq-a10': '<p>Four phases: strategy and architecture, design and validation, development, and launch. We work closely with the founder or team lead — no committees, no intermediaries. You have visibility at every stage.</p>',
+        'footer-privacy': 'Privacy Policy'
+      },
+      es: {
+        'slide1-title':    'Diseñamos y desarrollamos sitios web<br>para empresas tech con ambición',
+        'slide2-title':    'Obsesionados con<br>la interacción y el detalle',
+        'slide3-title':    'Para founders y<br>empresas de tecnología',
+        'nav-experiments': 'EXPERIMENTOS',
+        'industry-0':      'Inteligencia Artificial',
+        'industry-1':      'Educación',
+        'industry-2':      'Hospitalidad',
+        'industry-3':      'Ciberseguridad',
+        'industry-4':      'Software como Servicio',
+        'industry-5':      'Gestión de Flotillas',
+        'industry-6':      'Servicios de Agua',
+        'industry-7':      'Fintech',
+        'faq-title':       'PREGUNTAS<br>FRECUENTES',
+        'faq-q1':  '¿Con qué tipo de empresas trabaja Superficial Design Lab?',
+        'faq-a1':  '<p>Trabajamos exclusivamente con founders y empresas tech: SaaS, productos digitales, startups funded y scale-ups que necesitan un sitio al nivel de su tecnología. No tomamos proyectos fuera de ese nicho.</p>',
+        'faq-q2':  '¿Hacen diseño y desarrollo, o solo una de las dos?',
+        'faq-a2':  '<p>Diseño y desarrollo. SDL entrega el sitio completo — desde la estrategia visual hasta el código en producción. No necesitas coordinar a un diseñador por un lado y a un desarrollador por otro.</p>',
+        'faq-q3':  '¿Qué diferencia a SDL de una agencia de diseño web?',
+        'faq-a3':  '<p>SDL no es una agencia. Es un lab especializado en sitios para empresas tech. Eso significa que entendemos producto, arquitectura de información y cómo comunicar tecnología compleja con claridad — sin procesos genéricos ni plantillas predecibles.</p>',
+        'faq-q4':  '¿Cuánto tiempo toma un proyecto?',
+        'faq-a4':  '<p>Entre 6 y 12 semanas, dependiendo del alcance. Trabajamos con un número limitado de proyectos en paralelo para garantizar el nivel de atención que cada sitio requiere.</p>',
+        'faq-q5':  '¿Cuánto cuesta un sitio web con SDL?',
+        'faq-a5':  '<p>Los proyectos de SDL son una inversión premium. El costo depende del alcance, las integraciones y el nivel de interacción requerido. Si tu prioridad es el precio más bajo, probablemente no seamos el equipo adecuado. Si tu prioridad es que el sitio esté al nivel de tu producto, agendemos una llamada.</p>',
+        'faq-q6':  '¿Qué tecnologías usan?',
+        'faq-a6':  '<p>Dependiendo del proyecto: Webflow para sitios editoriales y de marketing, Next.js para productos que requieren mayor control técnico, y CMS headless cuando el equipo necesita escalar contenido de forma independiente. Siempre recomendamos el stack que tiene más sentido para el negocio, no el que nos resulta más cómodo.</p>',
+        'faq-q7':  '¿Los sitios están optimizados para SEO técnico y AEO?',
+        'faq-a7':  '<p>Sí. Y la distinción importa: SEO técnico es la base, velocidad de carga, estructura semántica, indexación correcta. Pero para una empresa tech en 2025, eso no es suficiente.</p><p>AEO (Answer Engine Optimization) es la capa siguiente: que cuando alguien le pregunte a ChatGPT, Perplexity o Google qué herramienta resuelve X problema, tu empresa aparezca como respuesta directa. Eso no pasa con un sitio genérico — pasa cuando el contenido está estructurado para que los motores de respuesta lo entiendan y lo citen.</p><p>Para una empresa tech que quiere levantar inversión, cerrar contratos enterprise o posicionarse como referente en su categoría, la visibilidad en motores de IA es tan crítica como el ranking en Google. SDL construye sitios preparados para ambos.</p>',
+        'faq-q8':  '¿Trabajan con clientes fuera de México?',
+        'faq-a8':  '<p>Sí. Operamos en español e inglés y trabajamos con founders en LATAM, Estados Unidos y Europa. El proceso es 100% remoto y está diseñado para funcionar sin fricción entre zonas horarias.</p>',
+        'faq-q9':  '¿Qué pasa después de que el sitio está en producción?',
+        'faq-a9':  '<p>Entregamos video tutoriales para los líderes y fundadores que quieren meterle mano a sus contenidos.</p><p>Pero también, ofrecemos soporte y mantenimiento para founders que prefieren no ocuparse de actualizaciones, performance o cambios de contenido. Es un acuerdo separado que definimos al cierre del proyecto.</p>',
+        'faq-q10': '¿Cómo es el proceso de trabajo?',
+        'faq-a10': '<p>Cuatro fases: estrategia y arquitectura, diseño y validación, desarrollo, y lanzamiento. Trabajamos de cerca con el founder o el lead del equipo — sin comités, sin intermediarios. Tú tienes visibilidad en cada etapa.</p>',
+        'footer-privacy': 'Política de Privacidad'
+      }
+    };
+
+    function setLang(lang) {
+      var t = TRANSLATIONS[lang];
+      if (!t) return;
+
+      /* Update all [data-i18n] elements */
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var key = el.dataset.i18n;
+        if (t[key] !== undefined) {
+          el.innerHTML = t[key];
+        }
+      });
+
+      /* Update data-industry on project <li> elements so grid card URL params stay consistent */
+      document.querySelectorAll('.project').forEach(function (proj) {
+        var val = lang === 'es' ? proj.dataset.industryEs : proj.dataset.industryEn;
+        if (val) proj.dataset.industry = val;
+      });
+
+      /* Update <html lang="..."> */
+      document.documentElement.lang = lang;
+
+      /* Update button active states */
+      document.querySelectorAll('.lang-switch__btn').forEach(function (btn) {
+        var isActive = btn.textContent.trim().toLowerCase() === lang;
+        btn.classList.toggle('lang-switch__btn--active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+
+      /* Persist */
+      try { localStorage.setItem('sdl-lang', lang); } catch (e) {}
+    }
+
+    /* Wire up buttons */
+    document.querySelectorAll('.lang-switch__btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setLang(btn.textContent.trim().toLowerCase());
+      });
+    });
+
+    /* Init — read preference, default to 'en' */
+    var saved = 'en';
+    try { saved = localStorage.getItem('sdl-lang') || 'en'; } catch (e) {}
+    setLang(saved);
+  }());
+  </script>
+
+  <!-- FAQ accordion — animated, one open at a time -->
+  <script>
+  (function () {
+    var DURATION_OPEN  = 420;
+    var DURATION_CLOSE = 280;
+    var EASE_OPEN      = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    var EASE_CLOSE     = 'cubic-bezier(0.4, 0, 1, 1)';
+    var items    = Array.from(document.querySelectorAll('.faq__item'));
+
+    function collapseItem(item) {
+      var answer  = item.querySelector('.faq__answer');
+      var icon    = item.querySelector('.faq__icon');
+      if (!answer || !item.open) return;
+      var start = answer.scrollHeight;
+      item.style.overflow = 'hidden';
+      var anim = answer.animate(
+        [{ maxHeight: start + 'px', opacity: 1 }, { maxHeight: '0px', opacity: 0 }],
+        { duration: DURATION_CLOSE, easing: EASE_CLOSE, fill: 'forwards' }
+      );
+      anim.onfinish = function () {
+        item.removeAttribute('open');
+        answer.style.removeProperty('max-height');
+        item.style.removeProperty('overflow');
+        anim.cancel();
+      };
+    }
+
+    function expandItem(item) {
+      var answer = item.querySelector('.faq__answer');
+      if (!answer) return;
+      item.setAttribute('open', '');
+      var end = answer.scrollHeight;
+      answer.animate(
+        [{ maxHeight: '0px', opacity: 0 }, { maxHeight: end + 'px', opacity: 1 }],
+        { duration: DURATION_OPEN, easing: EASE_OPEN, fill: 'forwards' }
+      );
+    }
+
+    items.forEach(function (item) {
+      var summary = item.querySelector('.faq__question');
+      if (!summary) return;
+
+      summary.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (item.open) {
+          collapseItem(item);
+        } else {
+          items.forEach(function (other) {
+            if (other !== item) collapseItem(other);
+          });
+          expandItem(item);
+        }
+      });
+    });
+  }());
+  </script>
+
+  <!-- GSAP + plugins -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="scale.js"></script>
+
+  <!-- ── Splash intro ─────────────────────────────────── -->
+  <script>
+  (function () {
+    var splash = document.getElementById('splash');
+    if (!splash) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    var slides = [
+      document.getElementById('splash-slide-1'),
+      document.getElementById('splash-slide-2'),
+      document.getElementById('splash-slide-3')
+    ];
+
+    /* ── Initial states ── */
+    gsap.set(slides[1], { opacity: 0 });
+    gsap.set(slides[2], { opacity: 0 });
+
+    /* All bars start empty — prevents flash before GSAP takes control */
+    slides.forEach(function (slide) {
+      var bar = slide.querySelector('.splash__bar-fill');
+      if (bar) gsap.set(bar, { right: '100%' });
+    });
+
+    var s1 = slides[0];
+    gsap.set([
+      s1.querySelector('.splash__title'),
+      s1.querySelector('.splash__bar-row')
+    ].filter(Boolean), { opacity: 0 });
+
+    var current      = 0;
+    var transitioning = false;
+
+    /* ── Pre-reset incoming slide ── */
+    function resetSlide(idx) {
+      var slide  = slides[idx];
+      var video  = slide.querySelector('.splash__video');
+      var title  = slide.querySelector('.splash__title');
+      var barRow = slide.querySelector('.splash__bar-row');
+      gsap.set(slide,  { opacity: 0 });
+      gsap.set(video,  { opacity: 0.45 });
+      gsap.set([title, barRow].filter(Boolean), { opacity: 1 });
+    }
+
+    /* ── Cross-fade to next slide ── */
+    function transitionTo(nextIdx) {
+      if (transitioning) return;
+      transitioning = true;
+
+      var fromSlide = slides[current];
+      var toSlide   = slides[nextIdx];
+
+      resetSlide(nextIdx);
+
+      var toTitle  = toSlide.querySelector('.splash__title');
+      var toBarRow = toSlide.querySelector('.splash__bar-row');
+
+      var tl = gsap.timeline({
+        onComplete: function () {
+          current       = nextIdx;
+          transitioning = false;
+          startBarTimer(nextIdx);
+        }
+      });
+
+      tl.to([
+        fromSlide.querySelector('.splash__title'),
+        fromSlide.querySelector('.splash__bar-row')
+      ].filter(Boolean), { opacity: 0, duration: 0.35, ease: 'power1.in' }, 0);
+      tl.to(fromSlide.querySelector('.splash__video'), { opacity: 0, duration: 0.45 }, 0.05);
+      tl.to(toSlide, { opacity: 1, duration: 0.55, ease: 'power1.out' }, 0.3);
+      tl.from([toTitle, toBarRow].filter(Boolean), {
+        opacity: 0, duration: 0.45, ease: 'power2.out'
+      }, 0.4);
+      tl.call(function () { ScrollTrigger.refresh(); });
+    }
+
+    /* ── Bar timer — 5s per slide ── */
+    function startBarTimer(idx) {
+      var bar     = slides[idx].querySelector('.splash__bar-fill');
+      var nextIdx = (idx + 1) % slides.length;
+      gsap.fromTo(bar,
+        { right: '100%' },
+        { right: '0%', duration: 5, delay: 0.3, ease: 'none',
+          onComplete: function () { transitionTo(nextIdx); } }
+      );
+    }
+
+    /* ── Start hook — called by entry curtain ── */
+    var splashStarted = false;
+    window.splashStart = function () {
+      if (splashStarted) return;
+      splashStarted = true;
+
+      gsap.to([
+        s1.querySelector('.splash__title'),
+        s1.querySelector('.splash__bar-row')
+      ].filter(Boolean), {
+        opacity: 1, duration: 0.5, ease: 'power2.out', delay: 0.05
+      });
+
+      startBarTimer(0);
+    };
+
+    /* Safety fallback */
+    setTimeout(function () { if (window.splashStart) window.splashStart(); }, 2500);
+
+    /* ── Logo: fade-in una sola vez al entrar proyectos, nunca se vuelve a ocultar ── */
+    var logo = document.querySelector('.logo');
+    var listProjects = document.querySelector('.list-projects');
+    if (logo && listProjects) {
+      ScrollTrigger.create({
+        trigger: listProjects,
+        start:   'top 78px',
+        onEnter: function () { logo.classList.add('is-visible'); }
+        /* sin onLeaveBack — el logo permanece visible al regresar al hero */
+      });
+    }
+  }());
+  </script>
+
+  <!-- ── Hero large title "superficial" — april-taylor pattern ── -->
+  <script>
+  (function () {
+    var el = document.querySelector('.js-hero-large-title');
+    if (!el) return;
+
+    /* ── 1. Split text into char masks (like april-taylor's SplitText) ── */
+    var text = el.textContent.trim();
+    el.textContent = '';
+    el.setAttribute('aria-label', text);
+
+    var chars = text.split('').map(function (ch) {
+      var mask = document.createElement('span');
+      mask.className = 'hero-split-char-mask';
+      mask.setAttribute('aria-hidden', 'true');
+      var inner = document.createElement('span');
+      inner.className = 'hero-split-char';
+      inner.setAttribute('aria-hidden', 'true');
+      inner.textContent = ch;
+      mask.appendChild(inner);
+      el.appendChild(mask);
+      return inner;
+    });
+
+    /* ── 2. Fitty — scale font-size so text fills 100% container width ──
+       Matches april-taylor: minSize 16, maxSize 512, multiLine false      ── */
+    function fit() {
+      el.style.fontSize = '100px';
+      var containerW = el.parentElement.offsetWidth;
+      var textW      = el.scrollWidth;
+      if (!textW) return;
+      var newSize = Math.min(512, Math.max(16, Math.floor(100 * containerW / textW)));
+      el.style.fontSize = newSize + 'px';
+    }
+
+    var fontReady = (document.fonts && document.fonts.ready)
+      ? document.fonts.ready
+      : new Promise(function (r) { window.addEventListener('load', r); });
+
+    fontReady.then(function () {
+      fit();
+      requestAnimationFrame(fit);
+    });
+    window.addEventListener('resize', fit);
+
+    /* ── 3. Scroll animation — exact april-taylor params ──
+       Even chars (0,2,4…): xPercent +100, yPercent +100  (down-right)
+       Odd  chars (1,3,5…): xPercent -100, yPercent -100  (up-left)
+       scrub:true, start:"top top", end:"bottom top"       ── */
+    gsap.registerPlugin(ScrollTrigger);
+
+    var evens = chars.filter(function (_, i) { return i % 2 === 0; });
+    var odds  = chars.filter(function (_, i) { return i % 2 !== 0; });
+
+    /* once:true — animación dispara una sola vez, no revierte al regresar */
+    var triggered = false;
+    ScrollTrigger.create({
+      trigger: el.closest('#splash'),
+      start:  'top+=1 top',
+      onEnter: function () {
+        if (triggered) return;
+        triggered = true;
+        /* Animar con scrub hacia el final del hero */
+        var tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: el.closest('#splash'),
+            start:  'top top',
+            end:    'bottom top',
+            scrub:  true,
+            once:   true   /* no revierte al hacer scroll back */
+          }
+        });
+        tl.fromTo(evens,
+          { xPercent: 0,   yPercent: 0 },
+          { xPercent: 100, yPercent: 100, ease: 'none', duration: 1 },
+          0
+        );
+        tl.fromTo(odds,
+          { xPercent: 0,    yPercent: 0 },
+          { xPercent: -100, yPercent: -100, ease: 'none', duration: 1 },
+          0
+        );
+      }
+    });
+  }());
+  </script>
+
+  <!-- ── Entry curtain homepage ───────────────────────── -->
+  <script>
+  (function () {
+    var overlay  = document.getElementById('index-entry-overlay');
+    var backdrop = document.getElementById('splash-backdrop');
+    if (!overlay) return;
+
+    var fromProject = sessionStorage.getItem('index-entry') === 'covered';
+    sessionStorage.removeItem('index-entry');
+
+    /* Exits the curtain upward and fades the black backdrop simultaneously */
+    function exitUp(delay) {
+      setTimeout(function () {
+        /* White curtain exits upward */
+        overlay.style.transition = 'transform 0.72s cubic-bezier(0.76, 0, 0.24, 1)';
+        overlay.style.transform  = 'translateY(-100%)';
+
+        /* Black backdrop fades out as the curtain exits */
+        if (backdrop) {
+          backdrop.style.transition = 'opacity 0.6s ease';
+          backdrop.style.opacity    = '0';
+        }
+
+        /* Once both are gone, reveal the splash */
+        setTimeout(function () {
+          overlay.style.display = 'none';
+          if (backdrop) backdrop.style.display = 'none';
+          if (window.splashStart) window.splashStart();
+        }, 760);
+      }, delay);
+    }
+
+    if (fromProject) {
+      /* Coming from project.html — white covers immediately, then exit */
+      overlay.style.transition = 'none';
+      overlay.style.transform  = 'translateY(0)';
+      overlay.getBoundingClientRect();
+      exitUp(60);
+    } else {
+      /* Direct load — black backdrop is already covering;
+         white curtain enters from below, covers the black, then both exit */
+      overlay.style.transition = 'none';
+      overlay.style.transform  = 'translateY(100%)';
+      overlay.getBoundingClientRect();
+      overlay.style.transition = 'transform 0.55s cubic-bezier(0.76, 0, 0.24, 1)';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          overlay.style.transform = 'translateY(0)'; /* white sweeps up over the black */
+          exitUp(700);                                /* then both exit */
+        });
+      });
+    }
+  }());
+  </script>
+
+</body>
+</html>
